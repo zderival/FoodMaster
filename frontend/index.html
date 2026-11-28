@@ -31,29 +31,12 @@
     body: JSON.stringify({"ingredients": userInputTrim})
         });
     const data = await response.json();
-    const filterRecipes = data.filter(function(n){return recipeHasALLIngredient(n,userInputTrim)})
     recipeResults.textContent = ""
-    if(filterRecipes.length === 0){
+    if(data.length === 0){
         recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
-    }
+    }else{
+        
+        }
     console.log(response.status,data)
-    console.log(filterRecipes)
     }
-
-    function ingredientMatch(ingredientName,userIngredient){
-            const ingredientNameSplit = ingredientName.toLowerCase().split(" ")
-            const userIngredientLower = userIngredient.toLowerCase()
-            return ingredientNameSplit.includes(userIngredientLower)
-        }
-    
-
-    function recipeHasIngredient(recipe, typedWord){
-        const ingredients = recipe.ingredients;
-        return ingredients.some(function(n){return ingredientMatch(n.name,typedWord)})
-    }
-
-     function recipeHasALLIngredient(recipe, listWords){
-        return listWords.every(function(n){return recipeHasIngredient(recipe,n)})
-        }
-
 </script>
