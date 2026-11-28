@@ -4,10 +4,8 @@ import com.zderival.FoodMaster.llm.LLMService;
 import com.zderival.FoodMaster.nutrition.NutritionProfileService;
 import com.zderival.FoodMaster.user.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,9 +21,6 @@ public class RecipeService {
     private final RestClient restClient;
     @Value("${spoonacular.api.key}")
     private String spoonacular_api_key;
-    @Autowired
-    @Lazy
-    private RecipeService self;
     private final LLMService llmService;
     private final NutritionProfileService profileService;
     private final UserService userService;
@@ -40,6 +35,7 @@ public class RecipeService {
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString("https://api.spoonacular.com/recipes/complexSearch/")
                 .queryParam("includeIngredients", ingredientsParam)
                 .queryParam("addRecipeInformation", true)
+                .queryParam("addRecipeNutrition",true)
                 .queryParam("number", 5)
                 .queryParam("apiKey", spoonacular_api_key);
 
@@ -66,25 +62,13 @@ public class RecipeService {
                 id,spoonacular_api_key)
                 .retrieve()
                 .body(SpoonacularRecipeResponse.class);
+        Nutrition nutrition = nutritionBuilder(spoonacularRecipe.getNutrition().getNutrients());
 
-        Nutrition nutrition = new Nutrition();
-        for(SpoonacularNutrient nutrient: spoonacularRecipe.getNutrition().getNutrients()){
-            switch (nutrient.getName()){
-                case "Calories" -> nutrition.setCalories(nutrient.getAmount());
-                case "Protein" -> nutrition.setProtein(nutrient.getAmount());
-                case "Fat" -> nutrition.setFat(nutrient.getAmount());
-                case "Carbohydrates" -> nutrition.setCarbohydrates(nutrient.getAmount());
-                case "Fiber" -> nutrition.setFiber(nutrient.getAmount());
-                case "Sugar" -> nutrition.setSugar(nutrient.getAmount());
-                case "Sodium" -> nutrition.setSodium(nutrient.getAmount());
-                case "Cholesterol" -> nutrition.setCholesterol(nutrient.getAmount());
-            }
-        }
-        List<String> dietaryInfo = new ArrayList<>();
-        if(spoonacularRecipe.isVegetarian()){dietaryInfo.add("Vegetarian");}
-        if(spoonacularRecipe.isVegan()){dietaryInfo.add("Vegan");}
-        if(spoonacularRecipe.isDairyFree()){dietaryInfo.add("Dairy Free");}
-        if(spoonacularRecipe.isGlutenFree()){dietaryInfo.add("Gluten Free");}
+        List<String> dietaryInfo = dietaryInfoBuilder
+                (spoonacularRecipe.isVegetarian(),
+                spoonacularRecipe.isVegan(),
+                spoonacularRecipe.isDairyFree(),
+                spoonacularRecipe.isGlutenFree());
 
         Recipe recipeDTO = new Recipe();
         recipeDTO.setSpoonacularId(spoonacularRecipe.getSpoonacularId());
@@ -95,6 +79,8 @@ public class RecipeService {
         recipeDTO.setCuisines(spoonacularRecipe.getCuisines());
         recipeDTO.setInstructions(spoonacularRecipe.getInstructions());
         recipeDTO.setReadyInMinutes(spoonacularRecipe.getReadyInMinutes());
+        recipeDTO.setServings(spoonacularRecipe.getServings());
+        recipeDTO.setImage(spoonacularRecipe.getImage());
         return recipeDTO;
 
     }
@@ -112,10 +98,49 @@ public class RecipeService {
         // Step 2: for each result, get full details of recipe
         List<Recipe> recipes = new ArrayList<>();
         for(SpoonacularSearchResult result : searchResults){
-            Recipe recipe = self.getRecipeInformation(result.getId());
+            Recipe recipe = new Recipe();
+            recipe.setSpoonacularId(result.getId());
+            recipe.setTitle(result.getTitle());
+            recipe.setImage(result.getImage());
+            recipe.setIngredients(result.getNutrition().getIngredients());
+            recipe.setNutrition(nutritionBuilder(result.getNutrition().getNutrients()));
+            recipe.setDietaryInfo(dietaryInfoBuilder
+                    (result.isVegetarian(),
+                    result.isVegan(),
+                    result.isDairyFree(),
+                    result.isGlutenFree()));
+            recipe.setReadyInMinutes(result.getReadyInMinutes());
+            recipe.setCuisines(result.getCuisines());
+            recipe.setServings(result.getServings());
             recipes.add(recipe);
         }
         return recipes;
+    }
+
+    private Nutrition nutritionBuilder(List<SpoonacularNutrient> nutrients){
+        Nutrition nutrition = new Nutrition();
+        for(SpoonacularNutrient nutrient : nutrients){
+            switch (nutrient.getName()){
+                case "Calories" -> nutrition.setCalories(nutrient.getAmount());
+                case "Protein" -> nutrition.setProtein(nutrient.getAmount());
+                case "Fat" -> nutrition.setFat(nutrient.getAmount());
+                case "Carbohydrates" -> nutrition.setCarbohydrates(nutrient.getAmount());
+                case "Fiber" -> nutrition.setFiber(nutrient.getAmount());
+                case "Sugar" -> nutrition.setSugar(nutrient.getAmount());
+                case "Sodium" -> nutrition.setSodium(nutrient.getAmount());
+                case "Cholesterol" -> nutrition.setCholesterol(nutrient.getAmount());
+            }
+        }
+        return nutrition;
+    }
+
+    private List<String> dietaryInfoBuilder(boolean vegetarian,boolean vegan,boolean dairyFree, boolean glutenFree){
+        List<String> dietaryInfo = new ArrayList<>();
+        if(vegetarian){dietaryInfo.add("Vegetarian");}
+        if (vegan){dietaryInfo.add("Vegan");}
+        if(dairyFree){dietaryInfo.add("Dairy Free");}
+        if (glutenFree){dietaryInfo.add("Gluten Free");}
+        return dietaryInfo;
     }
 }
 

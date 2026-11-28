@@ -24,4 +24,6 @@ public class SpoonacularRecipeResponse {
     private boolean glutenFree;
     private boolean dairyFree;
     private SpoonacularNutrition nutrition;
+    private Integer servings;
+    private String image;
 }

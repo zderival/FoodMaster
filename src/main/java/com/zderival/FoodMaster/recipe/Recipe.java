@@ -13,12 +13,12 @@ import java.util.List;
 public class Recipe {
     private int spoonacularId;
     private String title;
-
+    private String image;
     private List<Ingredient> ingredients;
     private String instructions;
     private List<String> cuisines;
     private int readyInMinutes;
-
+    private Integer servings;
     private List<String> dietaryInfo;
 
     private Nutrition nutrition;
