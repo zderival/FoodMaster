@@ -35,8 +35,12 @@
     if(data.length === 0){
         recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
     }else{
-        
+        for(let i =0; i < data.length;i++){
+            const title = document.createElement("h3")
+            title.textContent = data[i].title
+            recipeResults.appendChild(title)
         }
+    }
     console.log(response.status,data)
     }
 </script>
