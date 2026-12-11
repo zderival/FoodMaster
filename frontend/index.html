@@ -4,11 +4,8 @@
 
 <button id="search_button"> Enter</button>
 <div id="recipe-results">
-
 </div>
-
 <p id="search_button_text"></p>
-
 <script>
     // asks the page for an element with that id.
     document.getElementById("search_button").addEventListener("click", function() {
@@ -31,6 +28,7 @@
     body: JSON.stringify({"ingredients": userInputTrim})
         });
     const data = await response.json();
+    data[0].image = null
     recipeResults.textContent = ""
     if(data.length === 0){
         recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
@@ -39,6 +37,21 @@
             const title = document.createElement("h3")
             title.textContent = data[i].title
             recipeResults.appendChild(title)
+
+            const image = document.createElement("img")
+            if(data[i].image === null){
+                const imageFailure = document.createElement("p")
+                imageFailure.textContent = "No image for this recipe."
+                recipeResults.appendChild(imageFailure)
+            }else{
+                image.src = data[i].image
+                image.alt = "Picture of food"
+                recipeResults.appendChild(image)
+            }
+
+            const calories = document.createElement("h3")  
+            calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
+            recipeResults.appendChild(calories)
         }
     }
     console.log(response.status,data)
