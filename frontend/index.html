@@ -16,25 +16,39 @@
     getRecipes(userInputTrim)
     document.getElementById("search_button_text").textContent= userInput;
     
-    });
+    });   
 
     async function getRecipes(userInputTrim) {
     const recipeResults = document.getElementById("recipe-results")
-    recipeResults.textContent = "Loading..."
-    console.log("getRecipes ran")
+    recipeResults.textContent = "Loading..."    
+    
     const response = await fetch("http://localhost:8080/recipes/search", {
     method: "POST",
     headers: {"Content-Type": "application/json" },
     body: JSON.stringify({"ingredients": userInputTrim})
         });
     const data = await response.json();
-    data[0].image = null
+
     recipeResults.textContent = ""
     if(data.length === 0){
         recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
     }else{
         for(let i =0; i < data.length;i++){
             const title = document.createElement("h3")
+            title.addEventListener("click", async function(){
+                const recipeID = data[i].spoonacularId
+                const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
+                    method: "GET",
+                    headers: {"Content-Type": "application/json" }
+                });
+                const instructionsResponse = await response.json();
+                const steps = getSteps(instructionsResponse.instructions)
+                for (let i = 0; i < steps.length; i++) {
+                    const instructions = document.createElement("p")
+                    instructions.textContent = steps[i]
+                    recipeResults.appendChild(instructions)
+                }
+            })
             title.textContent = data[i].title
             recipeResults.appendChild(title)
 
@@ -53,7 +67,22 @@
             calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
             recipeResults.appendChild(calories)
         }
+        
     }
     console.log(response.status,data)
+    }
+
+    function getSteps(instructions){
+        const parsedInstructions = new DOMParser().parseFromString(instructions, "text/html")
+        const pTags = parsedInstructions.querySelectorAll("p")
+        let instructionSteps = []
+        if(pTags.length >= 1){
+            for(let i = 0; i < pTags.length; i++){
+                instructionSteps.push(pTags[i].textContent)
+            }
+        }else{
+            instructionSteps = instructions.split("\n").filter(function(a){return a.trim()})
+        }
+        return instructionSteps.filter(function(a){return a.trim()})
     }
 </script>
