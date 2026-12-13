@@ -37,6 +37,7 @@
             const title = document.createElement("h3")
             title.addEventListener("click", async function(){
                 const recipeID = data[i].spoonacularId
+                console.log(recipeID)
                 const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
                     method: "GET",
                     headers: {"Content-Type": "application/json" }
@@ -74,14 +75,14 @@
 
     function getSteps(instructions){
         const parsedInstructions = new DOMParser().parseFromString(instructions, "text/html")
-        const pTags = parsedInstructions.querySelectorAll("p")
+        const unwantedTags = parsedInstructions.querySelectorAll("p, li")
         let instructionSteps = []
-        if(pTags.length >= 1){
-            for(let i = 0; i < pTags.length; i++){
-                instructionSteps.push(pTags[i].textContent)
+        if(unwantedTags.length >= 1){
+            for(let i = 0; i < unwantedTags.length; i++){
+                instructionSteps.push(unwantedTags[i].textContent)
             }
         }else{
-            instructionSteps = instructions.split("\n").filter(function(a){return a.trim()})
+            instructionSteps = instructions.split("\n")
         }
         return instructionSteps.filter(function(a){return a.trim()})
     }
