@@ -36,6 +36,10 @@
         for(let i =0; i < data.length;i++){
             const title = document.createElement("h3")
             title.addEventListener("click", async function(){
+                if(instructionSteps.children.length >= 1){
+                    instructionSteps.textContent = ""
+                    return
+            }
                 const recipeID = data[i].spoonacularId
                 console.log(recipeID)
                 const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
@@ -47,7 +51,7 @@
                 for (let i = 0; i < steps.length; i++) {
                     const instructions = document.createElement("p")
                     instructions.textContent = steps[i]
-                    recipeResults.appendChild(instructions)
+                    instructionSteps.appendChild(instructions)
                 }
             })
             title.textContent = data[i].title
@@ -67,6 +71,10 @@
             const calories = document.createElement("h3")  
             calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
             recipeResults.appendChild(calories)
+
+            const instructionSteps = document.createElement("div")
+            recipeResults.appendChild(instructionSteps)
+
         }
         
     }
