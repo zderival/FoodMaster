@@ -42,17 +42,23 @@
             }
                 const recipeID = data[i].spoonacularId
                 console.log(recipeID)
-                const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
+                let steps;
+                if(recipeID === -1){
+                    steps = getSteps(data[i].instructions)
+                }else{
+                    const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
                     method: "GET",
                     headers: {"Content-Type": "application/json" }
                 });
-                const instructionsResponse = await response.json();
-                const steps = getSteps(instructionsResponse.instructions)
-                for (let i = 0; i < steps.length; i++) {
-                    const instructions = document.createElement("p")
-                    instructions.textContent = steps[i]
-                    instructionSteps.appendChild(instructions)
-                }
+                    const instructionsResponse = await response.json();
+                    steps = getSteps(instructionsResponse.instructions)
+            }
+
+            for (let i = 0; i < steps.length; i++) {
+                const instructions = document.createElement("p")
+                instructions.textContent = steps[i]
+                instructionSteps.appendChild(instructions)
+            }
             })
             title.textContent = data[i].title
             recipeResults.appendChild(title)
