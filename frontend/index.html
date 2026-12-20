@@ -19,72 +19,81 @@
     });   
 
     async function getRecipes(userInputTrim) {
-    const recipeResults = document.getElementById("recipe-results")
-    recipeResults.textContent = "Loading..."    
-    
-    const response = await fetch("http://localhost:8080/recipes/search", {
-    method: "POST",
-    headers: {"Content-Type": "application/json" },
-    body: JSON.stringify({"ingredients": userInputTrim})
-        });
-    const data = await response.json();
-
-    recipeResults.textContent = ""
-    if(data.length === 0){
-        recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
-    }else{
-        for(let i =0; i < data.length;i++){
-            const title = document.createElement("h3")
-            title.addEventListener("click", async function(){
-                if(instructionSteps.children.length >= 1){
-                    instructionSteps.textContent = ""
-                    return
-            }
-                const recipeID = data[i].spoonacularId
-                console.log(recipeID)
-                let steps;
-                if(recipeID === -1){
-                    steps = getSteps(data[i].instructions)
-                }else{
-                    const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
-                    method: "GET",
-                    headers: {"Content-Type": "application/json" }
-                });
-                    const instructionsResponse = await response.json();
-                    steps = getSteps(instructionsResponse.instructions)
-            }
-
-            for (let i = 0; i < steps.length; i++) {
-                const instructions = document.createElement("p")
-                instructions.textContent = steps[i]
-                instructionSteps.appendChild(instructions)
-            }
-            })
-            title.textContent = data[i].title
-            recipeResults.appendChild(title)
-
-            const image = document.createElement("img")
-            if(data[i].image === null){
-                const imageFailure = document.createElement("p")
-                imageFailure.textContent = "No image for this recipe."
-                recipeResults.appendChild(imageFailure)
-            }else{
-                image.src = data[i].image
-                image.alt = "Picture of food"
-                recipeResults.appendChild(image)
-            }
-
-            const calories = document.createElement("h3")  
-            calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
-            recipeResults.appendChild(calories)
-
-            const instructionSteps = document.createElement("div")
-            recipeResults.appendChild(instructionSteps)
-
-        }
+        const recipeResults = document.getElementById("recipe-results")
+        recipeResults.textContent = "Loading..."    
+        recipeResults.hidden = false
         
-    }
-    console.log(response.status,data)
+        const response = await fetch("http://localhost:8080/recipes/search", {
+        method: "POST",
+        headers: {"Content-Type": "application/json" },
+        body: JSON.stringify({"ingredients": userInputTrim})
+            });
+        const data = await response.json();
+
+        recipeResults.textContent = ""
+        if(data.length === 0){
+            recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
+        }else{
+            for(let i =0; i < data.length;i++){
+                const title = document.createElement("h3")
+                title.addEventListener("click", async function(){
+                    if(instructionSteps.children.length >= 1){
+                        instructionSteps.textContent = ""
+                        return
+                }
+                    const recipeID = data[i].spoonacularId
+                    console.log(recipeID)
+                    let steps;
+                    if(recipeID === -1){
+                        steps = getSteps(data[i].instructions)
+                    }else{
+                        const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
+                        method: "GET",
+                        headers: {"Content-Type": "application/json" }
+                    });
+                        const instructionsResponse = await response.json();
+                        steps = getSteps(instructionsResponse.instructions)
+                }
+
+                for (let i = 0; i < steps.length; i++) {
+                    const instructions = document.createElement("p")
+                    instructions.textContent = steps[i]
+                    instructionSteps.appendChild(instructions)
+                }
+                const startCooking = document.createElement("button")
+                startCooking.textContent = "Start Cooking"
+                startCooking.addEventListener("click", function(){
+                    console.log(steps)
+                    recipeResults.hidden = true
+                }) 
+                instructionSteps.appendChild(startCooking)
+                
+                })
+                title.textContent = data[i].title
+                recipeResults.appendChild(title)
+
+                const image = document.createElement("img")
+                if(data[i].image === null){
+                    const imageFailure = document.createElement("p")
+                    imageFailure.textContent = "No image for this recipe."
+                    recipeResults.appendChild(imageFailure)
+                }else{
+                    image.src = data[i].image
+                    image.alt = "Picture of food"
+                    recipeResults.appendChild(image)
+                }
+
+                const calories = document.createElement("h3")  
+                calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
+                recipeResults.appendChild(calories)
+
+                const instructionSteps = document.createElement("div")
+                recipeResults.appendChild(instructionSteps)
+
+            }
+            
+        }
+        console.log(response.status,data)
     }
 
     function getSteps(instructions){
