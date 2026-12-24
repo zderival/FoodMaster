@@ -3,8 +3,8 @@
 <label for="enter-ingredients-box"></label>
 
 <button id="search_button"> Enter</button>
-<div id="recipe-results">
-</div>
+<div id="recipe-results"></div>
+<div id="cooking-view" hidden></div>
 <p id="search_button_text"></p>
 <script>
     // asks the page for an element with that id.
@@ -22,7 +22,8 @@
         const recipeResults = document.getElementById("recipe-results")
         recipeResults.textContent = "Loading..."    
         recipeResults.hidden = false
-        
+        const cookingView = document.getElementById("cooking-view")
+        cookingView.hidden = true
         const response = await fetch("http://localhost:8080/recipes/search", {
         method: "POST",
         headers: {"Content-Type": "application/json" },
@@ -65,6 +66,18 @@
                 startCooking.addEventListener("click", function(){
                     console.log(steps)
                     recipeResults.hidden = true
+                    let stepIndex = 0
+                    const cookingView = document.getElementById("cooking-view")
+                    cookingView.hidden = false
+                    const counter = document.createElement("p")
+                    const stepText = document.createElement("p")
+                    counter.textContent = "Step " + (stepIndex + 1) + " of " + steps.length
+                    stepText.textContent = steps[stepIndex]
+
+                    cookingView.textContent = ""
+
+                    cookingView.appendChild(counter)
+                    cookingView.appendChild(stepText)
                 }) 
                 instructionSteps.appendChild(startCooking)
                 
