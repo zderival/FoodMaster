@@ -78,6 +78,30 @@
 
                     cookingView.appendChild(counter)
                     cookingView.appendChild(stepText)
+
+                    const nextButton = document.createElement("button")
+                    nextButton.textContent = "Next"
+
+                    nextButton.addEventListener("click", function(){
+                        if(stepIndex < steps.length -1){
+                            stepIndex++
+                            counter.textContent = "Step " + (stepIndex + 1) + " of " + steps.length
+                            stepText.textContent = steps[stepIndex]
+
+                        }
+                    })
+
+                    const previousButton = document.createElement("button")
+                    previousButton.textContent = "Previous"
+                    previousButton.addEventListener("click", function(){
+                    if(stepIndex > 0){
+                        stepIndex--
+                        counter.textContent = "Step " + (stepIndex + 1) + " of " + steps.length
+                        stepText.textContent = steps[stepIndex]
+                    }
+                })
+                cookingView.appendChild(previousButton)
+                cookingView.appendChild(nextButton)
                 }) 
                 instructionSteps.appendChild(startCooking)
                 
