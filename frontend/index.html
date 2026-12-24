@@ -55,6 +55,12 @@
                         const instructionsResponse = await response.json();
                         steps = getSteps(instructionsResponse.instructions)
                 }
+                if(steps.length === 0){
+                    const errorMessage = document.createElement("p")
+                    errorMessage.textContent = "No available instructions for this recipe."
+                    instructionSteps.appendChild(errorMessage)
+                    return
+                }
 
                 for (let i = 0; i < steps.length; i++) {
                     const instructions = document.createElement("p")
@@ -141,6 +147,8 @@
     }
 
     function getSteps(instructions){
+        if (!instructions){return []}
+
         const parsedInstructions = new DOMParser().parseFromString(instructions, "text/html")
         const unwantedTags = parsedInstructions.querySelectorAll("p, li")
         let instructionSteps = []
