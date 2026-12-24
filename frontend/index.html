@@ -43,10 +43,12 @@
                         return
                 }
                     const recipeID = data[i].spoonacularId
-                    console.log(recipeID)
                     let steps;
+                    let ingredients;
+
                     if(recipeID === -1){
                         steps = getSteps(data[i].instructions)
+                        ingredients = data[i].ingredients
                     }else{
                         const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
                         method: "GET",
@@ -54,6 +56,7 @@
                     });
                         const instructionsResponse = await response.json();
                         steps = getSteps(instructionsResponse.instructions)
+                        ingredients = instructionsResponse.ingredients
                 }
                 if(steps.length === 0){
                     const errorMessage = document.createElement("p")
@@ -70,7 +73,6 @@
                 const startCooking = document.createElement("button")
                 startCooking.textContent = "Start Cooking"
                 startCooking.addEventListener("click", function(){
-                    console.log(steps)
                     recipeResults.hidden = true
                     
                     let stepIndex = 0
@@ -115,7 +117,20 @@
 
                 cookingView.appendChild(previousButton)
                 cookingView.appendChild(nextButton)
-                }) 
+
+                for(let i = 0; i < ingredients.length; i++){
+                    if(recipeID === -1){
+                        const ingredientsP = document.createElement("p")
+                        ingredientsP.textContent = ingredients[i].name
+                        cookingView.appendChild(ingredientsP)
+                    }else{
+                        const ingredientsP = document.createElement("p")
+                        ingredientsP.textContent = Math.round(ingredients[i].amount * 100) / 100 + " " + ingredients[i].unit + " " + ingredients[i].name
+                        cookingView.appendChild(ingredientsP)
+                    }
+
+                }
+            }) 
                 instructionSteps.appendChild(startCooking)
                 
                 })
