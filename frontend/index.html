@@ -20,7 +20,7 @@
 
     async function getRecipes(userInputTrim) {
         const recipeResults = document.getElementById("recipe-results")
-        recipeResults.textContent = "Loading..."    
+        recipeResults.textContent = "Loading..."
         recipeResults.hidden = false
         const cookingView = document.getElementById("cooking-view")
         cookingView.hidden = true
@@ -58,6 +58,14 @@
                         steps = getSteps(instructionsResponse.instructions)
                         ingredients = instructionsResponse.ingredients
                 }
+
+                const note = function(a){return a.toUpperCase().startsWith("NOTE")}
+                const result = steps.findIndex(note)
+                let notes = []
+                if(result !== -1){
+                    notes = steps.slice(result)
+                    steps = steps.slice(0,result)
+                }   
                 if(steps.length === 0){
                     const errorMessage = document.createElement("p")
                     errorMessage.textContent = "No available instructions for this recipe."
@@ -70,11 +78,12 @@
                     instructions.textContent = steps[i]
                     instructionSteps.appendChild(instructions)
                 }
+                
                 const startCooking = document.createElement("button")
                 startCooking.textContent = "Start Cooking"
+
                 startCooking.addEventListener("click", function(){
                     recipeResults.hidden = true
-                    
                     let stepIndex = 0
                     const cookingView = document.getElementById("cooking-view")
                     cookingView.hidden = false
@@ -128,8 +137,13 @@
                         ingredientsP.textContent = Math.round(ingredients[i].amount * 100) / 100 + " " + ingredients[i].unit + " " + ingredients[i].name
                         cookingView.appendChild(ingredientsP)
                     }
-
                 }
+                    for(let i = 0; i < notes.length; i++){
+                        const note = document.createElement("p")
+                        note.textContent = notes[i]
+                        cookingView.appendChild(note)
+                    }
+                    
             }) 
                 instructionSteps.appendChild(startCooking)
                 
@@ -154,7 +168,6 @@
 
                 const instructionSteps = document.createElement("div")
                 recipeResults.appendChild(instructionSteps)
-
             }
             
         }
