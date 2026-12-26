@@ -190,6 +190,15 @@
                     recipeResults.appendChild(readyInMinutes)
                 }
 
+                let ingredients = []
+                for(let j = 0; j < data[i].ingredients.length; j++){
+                    ingredients.push(data[i].ingredients[j].name)
+                }
+
+                const ingredientsText = document.createElement("p")
+                ingredientsText.textContent = ingredients.join(", ")
+                recipeResults.appendChild(ingredientsText)
+
                 const instructionSteps = document.createElement("div")
                 recipeResults.appendChild(instructionSteps)
             }
