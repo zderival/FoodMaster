@@ -24,13 +24,17 @@
         recipeResults.hidden = false
         const cookingView = document.getElementById("cooking-view")
         cookingView.hidden = true
+        let data;
+        try{
         const response = await fetch("http://localhost:8080/recipes/search", {
         method: "POST",
         headers: {"Content-Type": "application/json" },
         body: JSON.stringify({"ingredients": userInputTrim})
             });
-        const data = await response.json();
-
+            data = await response.json();
+        }catch(error){
+            return recipeResults.textContent = "Technical issues with server. Try again later."
+        }
         recipeResults.textContent = ""
         if(data.length === 0){
             recipeResults.textContent = "We couldn't find a recipe with all those ingredients. Edit your list and search again."
@@ -226,7 +230,6 @@
             }
             
         }
-        console.log(response.status,data)
     }
 
     function getSteps(instructions){
