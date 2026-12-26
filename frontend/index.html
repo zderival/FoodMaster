@@ -200,13 +200,26 @@
                 }
 
                 let ingredients = []
+                let alsoNeededNames = []
+
                 for(let j = 0; j < data[i].ingredients.length; j++){
                     ingredients.push(data[i].ingredients[j].name)
+                    let flag = false
+                    for(let k = 0; k < userInputTrim.length; k++){
+                        if(isMatched(userInputTrim[k],data[i].ingredients[j].name)){flag = true}
+                    }
+                    if(!flag){alsoNeededNames.push(data[i].ingredients[j].name)}
                 }
 
-                const ingredientsText = document.createElement("p")
+                const ingredientsText = document.createElement("h4")
                 ingredientsText.textContent = ingredients.join(", ")
                 recipeResults.appendChild(ingredientsText)
+
+                if(alsoNeededNames.length !== 0){
+                    const alsoNeeded = document.createElement("h3")
+                    alsoNeeded.textContent = "Also needed: " + alsoNeededNames.join(", ")
+                    recipeResults.appendChild(alsoNeeded)
+                }
 
                 const instructionSteps = document.createElement("div")
                 recipeResults.appendChild(instructionSteps)
@@ -230,5 +243,19 @@
             instructionSteps = instructions.split("\n")
         }
         return instructionSteps.filter(function(a){return a.trim()})
+    }
+
+    function isMatched(searchWord, ingredientName){
+        const lowerSearchWord = searchWord.toLowerCase()
+        const lowerIngredientName = ingredientName.toLowerCase()
+
+        const words = lowerIngredientName.split(" ")
+        const lastWord = words[words.length - 1]
+        
+        return lastWord === lowerSearchWord 
+        || lastWord === lowerSearchWord + "s" 
+        || lastWord === lowerSearchWord + "es" 
+        || lowerSearchWord === lastWord + "s" 
+        || lowerSearchWord === lastWord + "es"
     }
 </script>
