@@ -26,11 +26,20 @@
         cookingView.hidden = true
         let data;
         try{
-        const response = await fetch("http://localhost:8080/recipes/search", {
-        method: "POST",
-        headers: {"Content-Type": "application/json" },
-        body: JSON.stringify({"ingredients": userInputTrim})
+            const response = await fetch("http://localhost:8080/recipes/search", {
+                method: "POST",
+                headers: {"Content-Type": "application/json" },
+                body: JSON.stringify({"ingredients": userInputTrim})
             });
+
+            if(response.status === 402 || response.status === 503){
+                return recipeResults.textContent = await response.text()
+            }
+
+            if(!response.ok){
+                return recipeResults.textContent = "Technical issues with server. Try again later."
+            }
+
             data = await response.json();
         }catch(error){
             return recipeResults.textContent = "Technical issues with server. Try again later."
