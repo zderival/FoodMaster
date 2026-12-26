@@ -143,7 +143,7 @@
                         note.textContent = notes[i]
                         cookingView.appendChild(note)
                     }
-                    
+
             }) 
                 instructionSteps.appendChild(startCooking)
                 
@@ -158,13 +158,37 @@
                     recipeResults.appendChild(imageFailure)
                 }else{
                     image.src = data[i].image
-                    image.alt = "Picture of food"
+                    image.alt = data[i].title
                     recipeResults.appendChild(image)
                 }
 
                 const calories = document.createElement("h3")  
                 calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
                 recipeResults.appendChild(calories)
+
+                const protein = document.createElement("h3")
+                protein.textContent = Math.round(data[i].nutrition.protein) + " g protein"
+                recipeResults.appendChild(protein)
+
+                if(data[i].servings === null){
+                    const servingsError = document.createElement("p")
+                    servingsError.textContent = "No servings for this recipe"
+                    recipeResults.appendChild(servingsError)
+                }else{
+                    const servings = document.createElement("h3")
+                    servings.textContent = "Serves " + data[i].servings
+                    recipeResults.appendChild(servings)
+                }
+
+                if(data[i].readyInMinutes === null){
+                    const readyInMinutesError = document.createElement("p")
+                    readyInMinutesError.textContent = "No estimated time for this recipe"
+                    recipeResults.appendChild(readyInMinutesError)
+                }else{
+                    const readyInMinutes = document.createElement("h3")
+                    readyInMinutes.textContent = data[i].readyInMinutes + " minutes" 
+                    recipeResults.appendChild(readyInMinutes)
+                }
 
                 const instructionSteps = document.createElement("div")
                 recipeResults.appendChild(instructionSteps)
