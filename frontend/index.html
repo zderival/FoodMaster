@@ -162,12 +162,21 @@
                     recipeResults.appendChild(image)
                 }
 
-                const calories = document.createElement("h3")  
-                calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
+                const calories = document.createElement("h3")
+                if(data[i].spoonacularId === -1){ 
+                    calories.textContent = Math.round(data[i].nutrition.calories) + " kcal" + " (Estimated)"
+                }else{
+                    calories.textContent = Math.round(data[i].nutrition.calories) + " kcal"
+
+                }
                 recipeResults.appendChild(calories)
 
                 const protein = document.createElement("h3")
-                protein.textContent = Math.round(data[i].nutrition.protein) + " g protein"
+                if(data[i].spoonacularId === -1){
+                    protein.textContent = Math.round(data[i].nutrition.protein) + " g protein" + " (Estimated)"
+                }else{
+                    protein.textContent = Math.round(data[i].nutrition.protein) + " g protein"
+                }
                 recipeResults.appendChild(protein)
 
                 if(data[i].servings === null){
