@@ -1,21 +1,17 @@
 <h1> FoodMaster </h1>
-<input type= "text" id="enter-ingredients-box">
-<label for="enter-ingredients-box"></label>
+<label for="enter-ingredients-box"> Enter Ingredients </label>
+<input type= "text" id="enter-ingredients-box" placeholder="beef,onion,potatoes">
 
 <button id="search_button"> Enter</button>
 <div id="recipe-results"></div>
 <div id="cooking-view" hidden></div>
-<p id="search_button_text"></p>
 <script>
     // asks the page for an element with that id.
     document.getElementById("search_button").addEventListener("click", function() {
     const userInput = document.getElementById("enter-ingredients-box").value
     const userInputSplit = userInput.split(",")
     const userInputTrim = userInputSplit.map(function(n){return n.trim()})
-    console.log(userInputTrim)
     getRecipes(userInputTrim)
-    document.getElementById("search_button_text").textContent= userInput;
-    
     });   
 
     async function getRecipes(userInputTrim) {
@@ -70,10 +66,7 @@
                         ingredients = data[i].ingredients
                     }else{
                         try{
-                            const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
-                            method: "GET",
-                            headers: {"Content-Type": "application/json" }
-                        });
+                            const response = await fetch("http://localhost:8080/recipes/" + recipeID);
                         if(response.status === 402 || response.status === 503){
                                 return instructionSteps.textContent = await response.text()
                             }
