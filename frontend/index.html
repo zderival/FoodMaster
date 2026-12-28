@@ -55,6 +55,7 @@
                         instructionSteps.textContent = ""
                         return
                 }
+                instructionSteps.textContent = ""
                     const recipeID = data[i].spoonacularId
                     let steps;
                     let ingredients;
@@ -63,14 +64,25 @@
                         steps = getSteps(data[i].instructions)
                         ingredients = data[i].ingredients
                     }else{
-                        const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
-                        method: "GET",
-                        headers: {"Content-Type": "application/json" }
-                    });
-                        const instructionsResponse = await response.json();
-                        steps = getSteps(instructionsResponse.instructions)
-                        ingredients = instructionsResponse.ingredients
-                }
+                        try{
+                            const response = await fetch("http://localhost:8080/recipes/" + recipeID,{
+                            method: "GET",
+                            headers: {"Content-Type": "application/json" }
+                        });
+                        if(response.status === 402 || response.status === 503){
+                                return instructionSteps.textContent = await response.text()
+                            }
+                            if(!response.ok){
+                                return instructionSteps.textContent = "Technical issues with server. Try again later."
+                            }
+
+                            const instructionsResponse = await response.json();
+                            steps = getSteps(instructionsResponse.instructions)
+                            ingredients = instructionsResponse.ingredients
+                        } catch (error) {
+                            return instructionSteps.textContent = "Technical issues with server. Try again later."
+                        }
+                    }
 
                 const note = function(a){return a.toUpperCase().startsWith("NOTE")}
                 const result = steps.findIndex(note)
