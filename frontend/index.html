@@ -22,6 +22,9 @@
         const recipeResults = document.getElementById("recipe-results")
         recipeResults.textContent = "Loading..."
         recipeResults.hidden = false
+        const searchButton = document.getElementById("search_button")
+        searchButton.disabled = true
+
         const cookingView = document.getElementById("cooking-view")
         cookingView.hidden = true
         let data;
@@ -43,6 +46,8 @@
             data = await response.json();
         }catch(error){
             return recipeResults.textContent = "Technical issues with server. Try again later."
+        }finally{ 
+            searchButton.disabled = false
         }
         recipeResults.textContent = ""
         if(data.length === 0){
