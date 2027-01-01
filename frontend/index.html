@@ -6,6 +6,7 @@
 <div id="recipe-results"></div>
 <div id="cooking-view" hidden></div>
 <script>
+    const baseURL = "https://foodmaster-qnhv.onrender.com"
     // asks the page for an element with that id.
     document.getElementById("search_button").addEventListener("click", function() {
     const userInput = document.getElementById("enter-ingredients-box").value
@@ -25,7 +26,7 @@
         cookingView.hidden = true
         let data;
         try{
-            const response = await fetch("http://localhost:8080/recipes/search", {
+            const response = await fetch(baseURL + "/recipes/search", {
                 method: "POST",
                 headers: {"Content-Type": "application/json" },
                 body: JSON.stringify({"ingredients": userInputTrim})
@@ -66,7 +67,7 @@
                         ingredients = data[i].ingredients
                     }else{
                         try{
-                            const response = await fetch("http://localhost:8080/recipes/" + recipeID);
+                            const response = await fetch(baseURL + "/recipes/" + recipeID);
                         if(response.status === 402 || response.status === 503){
                                 return instructionSteps.textContent = await response.text()
                             }
