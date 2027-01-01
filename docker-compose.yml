@@ -23,6 +23,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/food_master
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: "${MYSQL_Password}"
-      SPOONACULAR_API_KEY: "${spoonacualr_api_key}"
-      GEMINI_API_KEY: "${gemini_api_key}"
-      JWT_SECRET: "${jwt_key}"
+      spoonacualr_api_key: "${spoonacualr_api_key}"
+      gemini_api_key: "${gemini_api_key}"
+      jwt_key: "${jwt_key}"
