@@ -1,0 +1,111 @@
+body {
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 24px 16px;
+  color: #2b2b2b;
+  background: #faf6f1;
+}
+
+h1 {
+  color: #e8701a;
+}
+
+#enter-ingredients-box {
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 2px solid #e8701a;
+  border-radius: 8px;
+  width: 260px;
+}
+
+#search_button {
+  padding: 10px 18px;
+  font-size: 16px;
+  background: #e8701a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#search_button:disabled {
+  background: #f0b27f;
+  cursor: not-allowed;
+}
+
+#recipe-results {
+  max-width: 600px;
+  margin: 24px auto 0;
+}
+
+.recipe-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 16px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.recipe-card img {
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+.recipe-title {
+  color: #e8701a;
+  cursor: pointer;
+  margin: 0 0 12px;
+}
+
+.recipe-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+
+.recipe-stats h3,
+.recipe-stats p {
+  margin: 0;
+  font-size: 15px;
+}
+
+#cooking-view {
+  max-width: 600px;
+  margin: 24px auto 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  padding: 24px 16px;
+}
+
+.step-text {
+  font-size: 24px;
+  line-height: 1.5;
+  margin: 16px 0 24px;
+}
+
+#cooking-view button,
+.recipe-card button {
+  padding: 10px 18px;
+  margin: 0 6px;
+  font-size: 16px;
+  background: #e8701a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  #enter-ingredients-box,
+  #search_button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+  }
+}
