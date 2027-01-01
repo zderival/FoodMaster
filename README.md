@@ -1,6 +1,12 @@
 # FoodMaster
 
-A backend REST API for personalized recipe generation, nutrition tracking, and AI-powered meal planning built with **Java 21** and **Spring Boot**. FoodMaster combines traditional recipe search with intelligent recommendations, LLM-powered recipe generation, and nutrition-aware meal planning while emphasizing secure authentication, clean architecture, and performance optimization.
+**Live demo:** https://foodmastersite.netlify.app
+
+Enter the ingredients you have, compare up to five matching recipes (calories, protein, servings, cooking time, and what else you'd need to buy), then open one and cook from it one step at a time.
+
+> The backend runs on Render's free tier. Between 10 pm and 8 am Eastern it goes to sleep, so the first search can take about 2 minutes while it starts up. After that, searches are fast.
+
+A **Java 21** / **Spring Boot** REST API for personalized recipe generation, nutrition tracking, and AI-powered meal planning, with a plain HTML, CSS, and JavaScript frontend for the guest demo. FoodMaster combines traditional recipe search with intelligent recommendations, LLM-powered recipe generation, and nutrition-aware meal planning while emphasizing secure authentication, clean architecture, and performance optimization.
 
 ---
 
@@ -33,6 +39,15 @@ A backend REST API for personalized recipe generation, nutrition tracking, and A
 
 Load-tested with **k6**: 20 concurrent virtual users hitting a cached recipe endpoint sustained **~4,000+ requests/sec at p95 ~11ms with a 0% failure rate** across 40,000+ requests.
 
+### Spoonacular API cost per search
+
+| | Quota points per search |
+| --- | ---: |
+| Before | 7.73 |
+| After | 1.30 (**83% fewer**) |
+
+Each search used to call Spoonacular's `complexSearch` and then `/information` once for each of the 5 results. Search now takes everything it needs from the single `complexSearch` response. Full instructions and recipe-sized ingredient amounts load only when a user opens a recipe (`GET /recipes/{id}`, about 1.1 points the first time, then served from an in-memory cache). Measured with Spoonacular's `X-API-Quota-Request` response header on a single search before and after the change.
+
 ---
 
 # Tech Stack
@@ -47,9 +62,44 @@ Load-tested with **k6**: 20 concurrent virtual users hitting a cached recipe end
 * **Gemini API** — AI recipe generation and meal planning
 * **Docker & Docker Compose** — Containerized deployment
 * **Lombok** — Boilerplate reduction
+* **HTML, CSS, JavaScript** — Frontend, no framework
+* **Netlify, Render, TiDB Cloud** — Hosting for the frontend, backend, and database
 * **JUnit 5 + MockMvc** — Integration testing against a real Spring context and security filter chain
 * **k6** — Load and concurrency testing
 * **GitHub Actions** — Continuous integration
+
+---
+
+# Deployment
+
+| Piece    | Host                  | Details |
+| -------- | --------------------- | ------- |
+| Frontend | Netlify               | Plain HTML, CSS, and JavaScript; publishes only the `frontend/` folder and updates on every push to `main` |
+| Backend  | Render (free, Docker) | Built from a multi-stage Dockerfile; fits the 512 MB memory limit (measured 255 MiB idle, 270.5 MiB after a search); deploys only after CI checks pass |
+| Database | TiDB Cloud Starter    | MySQL-compatible, TLS-encrypted connections, same region as the backend (Oregon) |
+
+* Secrets and the allowed CORS origins come from environment variables, so no live key is in the repository and a new frontend address needs no code change.
+* A scheduled ping from 8 am to 10 pm Eastern keeps the free backend awake. It requests a cached recipe, so after the first ping following a restart it costs no Spoonacular points.
+
+---
+
+# Not Built Yet
+
+The live demo covers the guest flow: search by ingredients, compare recipes, open one, and cook from its steps. Still missing from the demo page:
+
+* **Accounts in the page.** The `/auth/register` and `/auth/login` endpoints exist, but the page has no login or register screen.
+* **Personal features in the page.** Saved recipes, recently viewed, recommendations, nutrition profiles, and the meal planner exist as API endpoints only.
+* **AI fallback for guests.** The Gemini fallback runs only for logged-in users, so guests never see AI-generated recipes.
+* **Frontend tests.** The page is tested by hand in the browser; only the backend has automated tests.
+* **Known quirks.** Some ingredient units read oddly (for example "4 servings parsley"), and recipe notes are separated from steps with a simple text rule (lines starting with "NOTE").
+
+---
+
+# How This Was Built
+
+* **Written by me:** all backend code and all frontend logic (the fetch calls, response handling, parsing recipe steps, the "Also needed" matching, expand/collapse, the cooking view, and the error states).
+* **AI-assisted:** the CSS styling and drafting this README. AI also acted as a tutor and reviewer: it explained new concepts, reviewed my diffs, and helped research hosting options, but did not write the application logic.
+* **How I checked AI's work:** I described each design first, and every CSS chunk went in only after I could explain what each rule does. Every claim in this README was checked against my own tests and commit history.
 
 ---
 
@@ -159,12 +209,13 @@ cd FoodMaster
 ## 2. Create a `.env` file in the project root
 
 ```env
-MYSQL_USERNAME=root
-MYSQL_PASSWORD=your_password
-JWT_SECRET=your_jwt_secret
-SPOONACULAR_API_KEY=your_spoonacular_api_key
-GEMINI_API_KEY=your_gemini_api_key
+MYSQL_Password=your_mysql_root_password
+spoonacualr_api_key=your_spoonacular_api_key
+gemini_api_key=your_gemini_api_key
+jwt_key=a_long_random_secret
 ```
+
+Names are case-sensitive and must match exactly, including the `spoonacualr` spelling used in `application.properties`.
 
 ## 3. Start the application
 
